@@ -1,5 +1,6 @@
 import { put } from '@vercel/blob';
 import { sendJson, isAdmin } from '../../lib/catalog.js';
+import { matchesImageSignature } from '../../lib/image-validation.js';
 
 function readBody(req) {
   return new Promise((resolve, reject) => {
@@ -21,13 +22,7 @@ export default async function handler(req, res) {
     const safeName = String(filename || 'page').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80);
     const bytes = Buffer.from(base64, 'base64');
     if (!bytes.length || bytes.length > 3 * 1024 * 1024) return sendJson(res, 413, { error: 'Image must be 3 MB or smaller.' });
-    const signatures = {
-      'image/jpeg': bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff,
-      'image/png': bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])),
-      'image/webp': bytes.length >= 12 && bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP',
-      'image/gif': bytes.length >= 6 && ['GIF87a', 'GIF89a'].includes(bytes.toString('ascii', 0, 6))
-    };
-    if (!signatures[contentType]) return sendJson(res, 400, { error: 'Image content does not match its declared format.' });
+    if (!matchesImageSignature(bytes, contentType)) return sendJson(res, 400, { error: 'Image content does not match its declared format.' });
     const folders = { page: 'manga-pages', cover: 'manga-covers', character: 'character-portraits' };
     if (!Object.prototype.hasOwnProperty.call(folders, purpose)) return sendJson(res, 400, { error: 'Invalid upload purpose.' });
     const pathname = folders[purpose] + '/' + Date.now() + '-' + safeName;
