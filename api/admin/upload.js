@@ -14,7 +14,7 @@ function readBody(req) {
 }
 
 export default async function handler(req, res) {
-  if (!isAdmin(req)) return sendJson(res, 401, { error: 'Unauthorized' });
+  if (!(await isAdmin(req))) return sendJson(res, 401, { error: 'Unauthorized' });
   if (req.method !== 'POST') return sendJson(res, 405, { error: 'Method not allowed' });
   try {
     const { filename, contentType, base64, purpose = 'page' } = await readBody(req);
