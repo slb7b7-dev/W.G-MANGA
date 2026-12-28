@@ -10,7 +10,7 @@ function readBody(req) {
 }
 
 export default async function handler(req, res) {
-  if (!isAdmin(req)) return sendJson(res, 401, { error: 'Unauthorized' });
+  if (!(await isAdmin(req))) return sendJson(res, 401, { error: 'Unauthorized' });
   try {
     if (req.method === 'GET') return sendJson(res, 200, { ok: true, catalog: await readCatalog() });
     if (req.method !== 'PUT') return sendJson(res, 405, { error: 'Method not allowed' });
