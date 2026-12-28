@@ -1,5 +1,5 @@
 import { get } from '@vercel/blob';
-import { readCatalog } from './_catalog.js';
+import { readCatalog } from '../lib/catalog.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') { res.statusCode = 405; return res.end('Method not allowed'); }
