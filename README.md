@@ -34,7 +34,7 @@ npm run preview
 | `VITE_SUPABASE_URL` | Public Supabase project URL |
 | `VITE_SUPABASE_ANON_KEY` | Public Supabase publishable key; protected by RLS |
 
-Never expose the Blob token or `WG_ADMIN_API_KEY` in browser code or Git.
+Never expose the Blob token in browser code or Git. The Supabase publishable key is public by design; RLS and the admin RPC authorize access.
 
 ## Supabase
 
