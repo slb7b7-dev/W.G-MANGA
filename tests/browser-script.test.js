@@ -11,13 +11,13 @@ function inlineScripts(file, expression) {
 test('main page inline JavaScript parses', () => {
   const scripts = inlineScripts('index.html', /<script>([\s\S]*?)<\/script>/g);
   assert.ok(scripts.length > 0, 'expected main inline script');
-  for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source));
+  for (const [index, source] of scripts.entries()) { try { new vm.Script(source, { filename: 'index.html:inline-' + index }); } catch (error) { assert.fail(error.stack || error.message); } }
 });
 
 test('content admin inline JavaScript parses', () => {
   const scripts = inlineScripts('public/admin.html', /<script>([\s\S]*?)<\/script>/g);
   assert.ok(scripts.length > 0, 'expected admin inline script');
-  for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source));
+  for (const [index, source] of scripts.entries()) { try { new vm.Script(source, { filename: 'public/admin.html:inline-' + index }); } catch (error) { assert.fail(error.stack || error.message); } }
 });
 
 test('community admin module body parses after its import declaration', () => {
