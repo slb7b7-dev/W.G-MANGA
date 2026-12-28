@@ -1,0 +1,15 @@
+# Cloudflare Pages configuration
+name = "wg-manga"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-12-28"
+
+# Bind D1 and R2 only after creating them in Cloudflare.
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "wg-manga-db"
+# database_id = "REPLACE_WITH_CLOUDFLARE_DATABASE_ID"
+# migrations_dir = "migrations"
+
+# [[r2_buckets]]
+# binding = "MANGA_ASSETS"
+# bucket_name = "wg-manga-assets"
