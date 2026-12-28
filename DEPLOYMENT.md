@@ -51,6 +51,7 @@ Do not place Blob or admin secrets in source files. After changing Vercel enviro
 
 ```bash
 npm install
+npm test
 npm run build
 npm run preview
 ```
