@@ -1,31 +1,48 @@
 # W.G MANGA
 
-Arabic/English manga reading platform rebuild.
+منصة قراءة ونشر مانجا عربية وإنجليزية. القراءة مجانية بالكامل؛ لا توجد اشتراكات أو فصول مدفوعة.
 
-## Current status
-This repository contains the initial responsive frontend shell:
-- Arabic RTL layout
-- Responsive home page and manga discovery grid
-- Category filters and title search
-- Placeholder manga cards (sample content only)
-- Placeholder login and reader actions
+## Current architecture
 
-## Development
+- **Frontend:** Vite + vanilla JavaScript, Arabic RTL interface and installable PWA.
+- **Hosting / API:** Vercel. Serverless API routes handle the public catalog, private media delivery, admin content access and image uploads.
+- **Content storage:** Private Vercel Blob store for the manga catalog JSON, covers, character portraits and chapter pages.
+- **Accounts and community:** Supabase Auth + PostgreSQL with Row Level Security for profiles, synchronized favorites/history, reader comments, public chat, reports, notifications and admin audit records.
+- **Admin:** `/admin.html` manages manga, covers, characters, chapters, videos and backups. `/admin-community.html` provides authenticated moderation and reader notifications.
+
+## Local development
+
 ```bash
 npm install
 npm run dev
 ```
 
-## Build
+## Production build
+
 ```bash
 npm run build
+npm run preview
 ```
 
-## Planned architecture
-- Cloudflare Pages: frontend hosting
-- Cloudflare Workers: API
-- Cloudflare D1: users, manga, chapters, comments, favorites, reading history
-- Cloudflare R2: covers and page images
+## Required Vercel environment variables
+
+| Variable | Purpose |
+|---|---|
+| `BLOB_READ_WRITE_TOKEN` | Private content and image storage |
+| `WG_ADMIN_API_KEY` | Secret key for content-management API |
+| `VITE_SUPABASE_URL` | Public Supabase project URL |
+| `VITE_SUPABASE_ANON_KEY` | Public Supabase publishable key; protected by RLS |
+
+Never expose the Blob token or `WG_ADMIN_API_KEY` in browser code or Git.
+
+## Supabase
+
+The active project uses the core W.G MANGA schema plus the repeatable migration in `supabase/migrations/`. Configure Auth email confirmation and add the production and preview site URLs to Supabase Auth redirect settings. The first confirmed account can claim site ownership once; additional admin access must be granted from the secured Supabase project.
 
 ## Important
-Authentication, chapter reader, admin dashboard, chat, moderation, uploads, and AdSense placement are not implemented yet. Do not treat this starter as a production-ready site until those modules, security rules, and tests are completed.
+
+- Manga content and images are stored privately; public API routes expose only catalog-linked assets.
+- Uploads are limited to 3 MB and checked against their actual image signatures.
+- All community tables have Row Level Security enabled.
+- Admin moderation requires a signed-in Supabase account with the admin record.
+- The PWA can be installed on supported devices. Native APK, IPA and EXE packages are separate release targets.
