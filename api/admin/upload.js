@@ -1,0 +1,30 @@
+import { put } from '@vercel/blob';
+import { sendJson, isAdmin } from '../_catalog.js';
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let body = '';
+    req.on('data', chunk => { body += chunk; if (body.length > 7_000_000) reject(new Error('File too large')); });
+    req.on('end', () => { try { resolve(JSON.parse(body || '{}')); } catch { reject(new Error('Invalid JSON')); } });
+    req.on('error', reject);
+  });
+}
+
+export default async function handler(req, res) {
+  if (!isAdmin(req)) return sendJson(res, 401, { error: 'Unauthorized' });
+  if (req.method !== 'POST') return sendJson(res, 405, { error: 'Method not allowed' });
+  try {
+    const { filename, contentType, base64 } = await readBody(req);
+    const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    if (!allowed.includes(contentType) || typeof base64 !== 'string' || base64.length > 6_000_000) return sendJson(res, 400, { error: 'Only JPG, PNG, WEBP and GIF images up to 4 MB are allowed.' });
+    const safeName = String(filename || 'page').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80);
+    const bytes = Buffer.from(base64, 'base64');
+    if (!bytes.length || bytes.length > 4 * 1024 * 1024) return sendJson(res, 413, { error: 'Image must be 4 MB or smaller.' });
+    const pathname = 'manga-pages/' + Date.now() + '-' + safeName;
+    const blob = await put(pathname, bytes, { access: 'private', addRandomSuffix: false, contentType });
+    return sendJson(res, 201, { ok: true, pathname: blob.pathname, size: bytes.length, contentType });
+  } catch (error) {
+    console.error('Admin upload error:', error);
+    return sendJson(res, 400, { error: error.message || 'Upload failed' });
+  }
+}
