@@ -37,7 +37,7 @@ Do not place Blob or admin secrets in source files. After changing Vercel enviro
 - Export a JSON backup before bulk changes.
 - Chapter pages and covers are stored in private Blob paths and delivered only when referenced by the catalog.
 - Each upload is limited to 3 MB and checked for a matching JPEG, PNG, WEBP or GIF signature.
-- Open `/admin-community.html` with the Supabase owner account to approve/reject comments, hide chat messages, review reports, process private contact messages, edit site announcements/support/AdSense settings, list reader profiles, send notifications and inspect the audit log.
+- Open `/admin-community.html` with the Supabase owner account to approve/reject comments, hide chat messages, review reports, process private contact messages, edit site announcements/support/payment URL/AdSense settings, list reader profiles, send notifications and inspect the audit log.
 
 ## User features
 
