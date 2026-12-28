@@ -1,4 +1,4 @@
-import { readCatalog, writeCatalog, sendJson, isAdmin } from '../_catalog.js';
+import { readCatalog, writeCatalog, sendJson, isAdmin } from '../../lib/catalog.js';
 
 function readBody(req) {
   return new Promise((resolve, reject) => {
