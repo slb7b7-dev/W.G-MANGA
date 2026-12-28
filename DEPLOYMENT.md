@@ -25,7 +25,7 @@ Do not place Blob secrets in source files. The Supabase publishable key is publi
 1. Open the connected Supabase project and confirm the core W.G MANGA tables and functions exist.
 2. Apply the SQL migration in `supabase/migrations/` after the core schema.
 3. Enable email confirmation in Supabase Auth.
-4. Add the production domain and Vercel preview domain patterns to Auth URL configuration and allowed redirects.
+4. In Supabase **Authentication → URL Configuration**, set Site URL to `https://wg-manga.vercel.app` and add `https://wg-manga.vercel.app/**` to Redirect URLs. Add `https://*.vercel.app/**` only if preview deployments also need email callbacks.
 5. Create the first owner account from the website, confirm its email, sign in, and use **تفعيل حساب مالك المنصة** on the account page. The owner-claim RPC succeeds only while no admin exists.
 6. Do not expose service-role keys. The frontend uses only the publishable key and RLS.
 
