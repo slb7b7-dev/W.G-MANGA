@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "W.G MANGA",
+  "short_name": "W.G MANGA",
+  "description": "منصة W.G MANGA لقراءة المانجا مجانًا",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#101018",
+  "theme_color": "#101018",
+  "icons": [
+    {
+      "src": "/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
