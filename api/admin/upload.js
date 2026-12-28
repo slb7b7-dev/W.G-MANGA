@@ -1,5 +1,5 @@
 import { put } from '@vercel/blob';
-import { sendJson, isAdmin } from '../_catalog.js';
+import { sendJson, isAdmin } from '../../lib/catalog.js';
 
 function readBody(req) {
   return new Promise((resolve, reject) => {
