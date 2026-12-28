@@ -6,6 +6,9 @@ on:
       - main
       - restore-selected-version-top-donate-downloads
       - feature/supabase-auth-community
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   verify:
     runs-on: ubuntu-latest
