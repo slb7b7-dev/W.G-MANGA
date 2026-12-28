@@ -15,11 +15,10 @@
 Set the following variables for Production, Preview and Development:
 
 - `BLOB_READ_WRITE_TOKEN` — private Vercel Blob read/write token.
-- `WG_ADMIN_API_KEY` — long random secret used only by the content admin API.
 - `VITE_SUPABASE_URL` — Supabase project URL.
 - `VITE_SUPABASE_ANON_KEY` — public Supabase publishable key. It is designed for browser use; access is controlled by Row Level Security.
 
-Do not place Blob or admin secrets in source files. After changing Vercel environment variables, create a new deployment so the Vite build receives the updated values.
+Do not place Blob secrets in source files. The Supabase publishable key is public by design; never use a service-role key in the browser. After changing Vercel environment variables, create a new deployment so the Vite build receives the updated values.
 
 ## Supabase setup
 
@@ -32,7 +31,7 @@ Do not place Blob or admin secrets in source files. After changing Vercel enviro
 
 ## Content administration
 
-- Open `/admin.html` and authenticate with the private `WG_ADMIN_API_KEY`.
+- Open `/admin.html` and sign in with the Supabase owner account. The server verifies the access token through the protected `is_admin` RPC.
 - Manage manga titles, covers, character portraits, chapter pages and videos.
 - Export a JSON backup before bulk changes.
 - Chapter pages and covers are stored in private Blob paths and delivered only when referenced by the catalog.
