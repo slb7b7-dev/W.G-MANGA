@@ -1,11 +1,13 @@
 import { put } from '@vercel/blob';
+import { randomUUID } from 'node:crypto';
 import { sendJson, isAdmin } from '../../lib/catalog.js';
 import { matchesImageSignature } from '../../lib/image-validation.js';
 
 function readBody(req) {
   return new Promise((resolve, reject) => {
     let body = '';
-    req.on('data', chunk => { body += chunk; if (body.length > 4_300_000) reject(new Error('حجم طلب الصورة كبير. اختر صورة لا تتجاوز 3 ميجابايت.')); });
+    let tooLarge = false;
+    req.on('data', chunk => { if (tooLarge) return; body += chunk; if (body.length > 4_300_000) { tooLarge = true; reject(new Error('حجم طلب الصورة كبير. اختر صورة لا تتجاوز 3 ميجابايت.')); } });
     req.on('end', () => { try { resolve(JSON.parse(body || '{}')); } catch { reject(new Error('Invalid JSON')); } });
     req.on('error', reject);
   });
@@ -25,7 +27,7 @@ export default async function handler(req, res) {
     if (!matchesImageSignature(bytes, contentType)) return sendJson(res, 400, { error: 'Image content does not match its declared format.' });
     const folders = { page: 'manga-pages', cover: 'manga-covers', character: 'character-portraits' };
     if (!Object.prototype.hasOwnProperty.call(folders, purpose)) return sendJson(res, 400, { error: 'Invalid upload purpose.' });
-    const pathname = folders[purpose] + '/' + Date.now() + '-' + safeName;
+    const pathname = folders[purpose] + '/' + randomUUID() + '-' + safeName;
     const blob = await put(pathname, bytes, { access: 'private', addRandomSuffix: false, contentType });
     return sendJson(res, 201, { ok: true, pathname: blob.pathname, size: bytes.length, contentType });
   } catch (error) {
