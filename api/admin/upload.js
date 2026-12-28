@@ -14,13 +14,13 @@ export default async function handler(req, res) {
   if (!isAdmin(req)) return sendJson(res, 401, { error: 'Unauthorized' });
   if (req.method !== 'POST') return sendJson(res, 405, { error: 'Method not allowed' });
   try {
-    const { filename, contentType, base64 } = await readBody(req);
+    const { filename, contentType, base64, purpose = 'page' } = await readBody(req);
     const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
     if (!allowed.includes(contentType) || typeof base64 !== 'string' || base64.length > 6_000_000) return sendJson(res, 400, { error: 'Only JPG, PNG, WEBP and GIF images up to 4 MB are allowed.' });
     const safeName = String(filename || 'page').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80);
     const bytes = Buffer.from(base64, 'base64');
     if (!bytes.length || bytes.length > 4 * 1024 * 1024) return sendJson(res, 413, { error: 'Image must be 4 MB or smaller.' });
-    const pathname = 'manga-pages/' + Date.now() + '-' + safeName;
+    const folders = { page: 'manga-pages', cover: 'manga-covers', character: 'character-portraits' };\n    if (!Object.prototype.hasOwnProperty.call(folders, purpose)) return sendJson(res, 400, { error: 'Invalid upload purpose.' });\n    const pathname = folders[purpose] + '/' + Date.now() + '-' + safeName;
     const blob = await put(pathname, bytes, { access: 'private', addRandomSuffix: false, contentType });
     return sendJson(res, 201, { ok: true, pathname: blob.pathname, size: bytes.length, contentType });
   } catch (error) {
