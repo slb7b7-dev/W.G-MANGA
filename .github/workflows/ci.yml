@@ -7,6 +7,7 @@ on:
       - restore-selected-version-top-donate-downloads
       - feature/supabase-auth-community
       - fix/password-recovery-flow
+      - fix/site-errors-dec-29
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
