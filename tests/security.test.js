@@ -17,7 +17,9 @@ test('admin session rejects missing, malformed, tampered and expired cookies', a
   assert.equal(await isAdmin({ headers: {} }, { env }), false);
   assert.equal(await isAdmin({ headers: { cookie: 'wg_admin_session=broken' } }, { env }), false);
   assert.equal(await isAdmin({ headers: { cookie: signedCookie(Date.now() - 1000) } }, { env }), false);
-  const tampered = signedCookie().replace(/.$/, 'x');
+  const [cookieName, token] = signedCookie().split('=');
+  const [payload, signature] = token.split('.');
+  const tampered = cookieName + '=' + payload + '.' + (signature[0] === 'A' ? 'B' : 'A') + signature.slice(1);
   assert.equal(await isAdmin({ headers: { cookie: tampered } }, { env }), false);
 });
 
