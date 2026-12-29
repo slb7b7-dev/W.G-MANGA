@@ -4,7 +4,7 @@ export default async function handler(req, res) {
   if (req.method !== 'GET') return sendJson(res, 405, { error: 'Method not allowed' });
   try {
     const catalog = await readCatalog();
-    const mangas = catalog.mangas.map(({ id, title, englishTitle, genre, status, description, cover, coverPath }) => ({ id, title, englishTitle, genre, status, description, cover: coverPath ? '/api/media?pathname=' + encodeURIComponent(coverPath) : (cover || '') }));
+    const mangas = catalog.mangas.map(({ id, title, englishTitle, genre, status, description, cover, coverPath, imagePath }) => ({ id, title, englishTitle, genre, status, description, imagePath: imagePath || '', cover: coverPath ? '/api/media?pathname=' + encodeURIComponent(coverPath) : (cover || '') }));
     const chapters = catalog.chapters.map(({ id, mangaId, title, number, pages }) => ({ id, mangaId, title, number, pages: Array.isArray(pages) ? pages.map(({ pathname }) => ({ pathname })) : [] }));
     return sendJson(res, 200, { ok: true, catalog: { mangas, chapters, characters: catalog.characters.map(({ id, name, role, description, mangaId, image, imagePath }) => ({ id, name, role, description, mangaId, image: imagePath ? '/api/media?pathname=' + encodeURIComponent(imagePath) : (image || '') })), videos: catalog.videos, announcements: catalog.announcements } });
   } catch (error) {
