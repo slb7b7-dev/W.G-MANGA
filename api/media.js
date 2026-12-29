@@ -4,11 +4,11 @@ import { readCatalog } from '../lib/catalog.js';
 export default async function handler(req, res) {
   if (req.method !== 'GET') { res.statusCode = 405; return res.end('Method not allowed'); }
   const pathname = String(req.query?.pathname || '');
-  const allowedPrefix = ['manga-pages/', 'manga-covers/', 'character-portraits/'].some(prefix => pathname.startsWith(prefix));
+  const allowedPrefix = ['manga-pages/', 'manga-covers/', 'manga-artwork/', 'character-portraits/'].some(prefix => pathname.startsWith(prefix));
   if (!allowedPrefix || pathname.includes('..')) { res.statusCode = 400; return res.end('Invalid image'); }
   try {
     const catalog = await readCatalog();
-    const published = catalog.mangas.some(item => item.coverPath === pathname) ||
+    const published = catalog.mangas.some(item => item.coverPath === pathname || item.imagePath === pathname) ||
       catalog.characters.some(item => item.imagePath === pathname) ||
       catalog.chapters.some(chapter => Array.isArray(chapter.pages) && chapter.pages.some(page => page.pathname === pathname));
     if (!published) { res.statusCode = 404; return res.end('Not found'); }
