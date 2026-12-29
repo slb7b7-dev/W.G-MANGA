@@ -8,7 +8,7 @@ export default async function handler(req, res) {
   if (!allowedPrefix || pathname.includes('..')) { res.statusCode = 400; return res.end('Invalid image'); }
   try {
     const catalog = await readCatalog();
-    const published = catalog.mangas.some(item => item.coverPath === pathname || item.imagePath === pathname) ||
+    const published = catalog.mangas.some(item => item.coverPath === pathname || item.imagePath === pathname || (Array.isArray(item.artworkImages) && item.artworkImages.includes(pathname))) ||
       catalog.characters.some(item => item.imagePath === pathname) ||
       catalog.chapters.some(chapter => Array.isArray(chapter.pages) && chapter.pages.some(page => page.pathname === pathname));
     if (!published) { res.statusCode = 404; return res.end('Not found'); }
