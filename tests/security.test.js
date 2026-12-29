@@ -1,38 +1,30 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHmac } from 'node:crypto';
 import { isAdmin } from '../lib/auth.js';
 import { matchesImageSignature } from '../lib/image-validation.js';
 
-const env = {
-  SUPABASE_URL: 'https://example.supabase.co',
-  SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test'
-};
+const secret = 'test-only-session-secret';
 
-test('admin API rejects missing or malformed Supabase access tokens', async () => {
-  const fetchImpl = async () => { throw new Error('fetch should not run'); };
-  assert.equal(await isAdmin({ headers: {} }, { fetchImpl, env }), false);
-  assert.equal(await isAdmin({ headers: { authorization: 'Basic token' } }, { fetchImpl, env }), false);
-  assert.equal(await isAdmin({ headers: { authorization: 'Bearer not a token' } }, { fetchImpl, env }), false);
+function signedCookie(exp = Date.now() + 60_000) {
+  const payload = Buffer.from(JSON.stringify({ exp, nonce: 'test-nonce' })).toString('base64url');
+  const signature = createHmac('sha256', secret).update(payload).digest('base64url');
+  return 'wg_admin_session=' + payload + '.' + signature;
+}
+
+test('admin session rejects missing, malformed, tampered and expired cookies', async () => {
+  const env = { WG_ADMIN_SESSION_SECRET: secret };
+  assert.equal(await isAdmin({ headers: {} }, { env }), false);
+  assert.equal(await isAdmin({ headers: { cookie: 'wg_admin_session=broken' } }, { env }), false);
+  assert.equal(await isAdmin({ headers: { cookie: signedCookie(Date.now() - 1000) } }, { env }), false);
+  const tampered = signedCookie().replace(/.$/, 'x');
+  assert.equal(await isAdmin({ headers: { cookie: tampered } }, { env }), false);
 });
 
-test('admin API accepts only sessions that pass the Supabase admin RPC', async () => {
-  let seenUrl = '';
-  let seenOptions = {};
-  const fetchImpl = async (url, options) => {
-    seenUrl = url;
-    seenOptions = options;
-    return { ok: true, json: async () => true };
-  };
-  const req = { headers: { authorization: 'Bearer eyJhbGciOi.test-token' } };
-  assert.equal(await isAdmin(req, { fetchImpl, env }), true);
-  assert.equal(seenUrl, 'https://example.supabase.co/rest/v1/rpc/is_admin');
-  assert.equal(seenOptions.headers.apikey, 'sb_publishable_test');
-  assert.equal(seenOptions.headers.Authorization, 'Bearer eyJhbGciOi.test-token');
-
-  const nonAdminFetch = async () => ({ ok: true, json: async () => false });
-  assert.equal(await isAdmin(req, { fetchImpl: nonAdminFetch, env }), false);
-  const deniedFetch = async () => ({ ok: false, json: async () => ({}) });
-  assert.equal(await isAdmin(req, { fetchImpl: deniedFetch, env }), false);
+test('admin session accepts only a valid signed, unexpired cookie', async () => {
+  const env = { WG_ADMIN_SESSION_SECRET: secret };
+  assert.equal(await isAdmin({ headers: { cookie: signedCookie() } }, { env }), true);
+  assert.equal(await isAdmin({ headers: { cookie: signedCookie() } }, { env: {} }), false);
 });
 
 test('image signature validation accepts only matching image formats', () => {
