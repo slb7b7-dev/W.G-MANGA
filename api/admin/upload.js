@@ -25,7 +25,7 @@ export default async function handler(req, res) {
     const bytes = Buffer.from(base64, 'base64');
     if (!bytes.length || bytes.length > 3 * 1024 * 1024) return sendJson(res, 413, { error: 'Image must be 3 MB or smaller.' });
     if (!matchesImageSignature(bytes, contentType)) return sendJson(res, 400, { error: 'Image content does not match its declared format.' });
-    const folders = { page: 'manga-pages', cover: 'manga-covers', character: 'character-portraits' };
+    const folders = { page: 'manga-pages', cover: 'manga-covers', character: 'character-portraits', manga: 'manga-artwork' };
     if (!Object.prototype.hasOwnProperty.call(folders, purpose)) return sendJson(res, 400, { error: 'Invalid upload purpose.' });
     const pathname = folders[purpose] + '/' + randomUUID() + '-' + safeName;
     const blob = await put(pathname, bytes, { access: 'private', addRandomSuffix: false, contentType });
